@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>سجل التمارين</title>
+<style>
+ body{font-family:-apple-system,sans-serif;background:#111;color:#eee;margin:0;padding:12px}
+ h1{font-size:20px;text-align:center}
+ .tabs{display:flex;gap:6px;margin-bottom:12px}
+ .tabs button{flex:1;padding:10px;border:0;border-radius:8px;background:#333;color:#eee;font-size:15px}
+ .tabs button.on{background:#2e7d32}
+ .group{background:#1c1c1c;border-radius:10px;padding:10px;margin-bottom:10px}
+ .group h2{font-size:16px;margin:0 0 8px;color:#81c784}
+ .ex{border-top:1px solid #333;padding:8px 0}
+ .ex .name{font-weight:bold;margin-bottom:6px}
+ .set{display:flex;gap:6px;align-items:center;margin-bottom:4px}
+ .set input{width:70px;padding:8px;border-radius:6px;border:1px solid #444;background:#222;color:#eee;font-size:16px;text-align:center}
+ .set span{font-size:13px;color:#aaa}
+ .small{background:#333;color:#eee;border:0;border-radius:6px;padding:6px 10px;margin-top:4px}
+ .prev{font-size:12px;color:#888}
+</style>
+</head>
+<body>
+<h1>سجل التمارين</h1>
+<div class="tabs" id="tabs"></div>
+<div id="view"></div>
+<script>
+const PLAN={
+ 'علوي':{
+  'صدر':['بنش بار','بنش دمبل مائل'],
+  'ظهر':['سحب أمامي','تجديف كابل'],
+  'باي':['باي بار','باي دمبل'],
+  'تراي':['تراي حبل','تراي فوق الراس'],
+  'أكتاف':['ضغط أكتاف'],
+  'جانبي':['رفرفة جانبي']
+ },
+ 'سفلي':{
+  'فخذ أمامي':['ليج إكستنشن','سكوات'],
+  'فخذ خلفي':['ليج كيرل','روماني ديدلفت'],
+  'فخذ داخلي':['جهاز الفخذ الداخلي'],
+  'فخذ خارجي':['جهاز الفخذ الخارجي'],
+  'بطات':['رفع بطات واقف']
+ }
+};
+let data=JSON.parse(localStorage.getItem('gymdata')||'{}');
+let day='علوي';
+function save(){localStorage.setItem('gymdata',JSON.stringify(data))}
+function tabs(){
+ const t=document.getElementById('tabs');t.innerHTML='';
+ Object.keys(PLAN).forEach(d=>{
+  const b=document.createElement('button');b.textContent='يوم '+d;
+  b.className=d===day?'on':'';
+  b.onclick=()=>{day=d;render()};t.appendChild(b);
+ });
+}
+function getSets(ex){return data[ex]||[{w:'',r:''},{w:'',r:''},{w:'',r:''}]}
+function render(){
+ tabs();
+ const v=document.getElementById('view');v.innerHTML='';
+ Object.entries(PLAN[day]).forEach(([g,exs])=>{
+  const gd=document.createElement('div');gd.className='group';
+  gd.innerHTML='<h2>'+g+'</h2>';
+  exs.forEach(ex=>{
+   const sets=getSets(ex);
+   const e=document.createElement('div');e.className='ex';
+   e.innerHTML='<div class="name">'+ex+'</div>';
+   sets.forEach((s,i)=>{
+    const row=document.createElement('div');row.className='set';
+    row.innerHTML='<span>عدة '+(i+1)+'</span>'+
+     '<input type="number" inputmode="decimal" placeholder="وزن" value="'+s.w+'">'+
+     '<input type="number" inputmode="numeric" placeholder="تكرار" value="'+s.r+'">';
+    const ins=row.querySelectorAll('input');
+    ins[0].onchange=()=>{sets[i].w=ins[0].value;data[ex]=sets;save()};
+    ins[1].onchange=()=>{sets[i].r=ins[1].value;data[ex]=sets;save()};
+    e.appendChild(row);
+   });
+   const add=document.createElement('button');add.className='small';add.textContent='+ عدة';
+   add.onclick=()=>{sets.push({w:'',r:''});data[ex]=sets;save();render()};
+   e.appendChild(add);
+   gd.appendChild(e);
+  });
+  v.appendChild(gd);
+ });
+}
+render();
+</script>
+</body>
+</html>
